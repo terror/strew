@@ -11,7 +11,7 @@ impl<'a> Plan<'a> {
     &mut self,
     directory: &Path,
     config: &Config,
-    prune: bool,
+    options: Options,
   ) -> Result<Vec<Action<'a>>> {
     let context = || format!("failed to clean `{}`", directory.display());
 
@@ -38,7 +38,7 @@ impl<'a> Plan<'a> {
       }
 
       let stale = if path.try_exists().with_context(context)? {
-        prune && !config.link.contains_key(&path)
+        options.prune && !config.link.contains_key(&path)
       } else {
         true
       };
@@ -102,7 +102,7 @@ impl<'a> Plan<'a> {
     }
   }
 
-  pub(crate) fn new(config: &'a Config, prune: bool, shell: bool) -> Self {
+  pub(crate) fn new(config: &'a Config, options: Options, shell: bool) -> Self {
     let mut plan = Self {
       directories: BTreeSet::new(),
       items: Vec::new(),
@@ -110,7 +110,7 @@ impl<'a> Plan<'a> {
     };
 
     for directory in &config.clean {
-      let item = plan.clean(directory, config, prune);
+      let item = plan.clean(directory, config, options);
       plan.items.push(item);
     }
 

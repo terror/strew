@@ -5,12 +5,8 @@ use super::*;
 pub(crate) struct Arguments {
   #[arg(long)]
   config: Option<PathBuf>,
-  #[arg(long)]
-  dry_run: bool,
-  #[arg(long)]
-  prune: bool,
-  #[arg(long, short)]
-  verbose: bool,
+  #[command(flatten)]
+  options: Options,
   #[command(subcommand)]
   subcommand: Option<Subcommand>,
 }
@@ -28,8 +24,8 @@ impl Arguments {
     let config = Config::load(&path, &home)?;
 
     match self.subcommand {
-      Some(subcommand) => subcommand.run(&config, self.prune),
-      None => apply::run(&config, self.dry_run, self.prune, self.verbose),
+      Some(subcommand) => subcommand.run(&config, self.options),
+      None => apply::run(&config, self.options),
     }
   }
 }

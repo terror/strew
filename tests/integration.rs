@@ -377,6 +377,34 @@ fn dry_run_link_into_created_directory() -> Result {
 }
 
 #[test]
+fn prune() -> Result {
+  Test::new()?
+    .directory("sub")
+    .file(
+      "sub/strew.toml",
+      indoc! {r#"
+        clean = ["~"]
+
+        [link]
+        "~/bar" = "foo"
+      "#},
+    )
+    .file("sub/foo", "")
+    .file("baz", "")
+    .symlink("bar", "sub/foo")
+    .symlink("qux", "sub/foo")
+    .symlink("quux", "baz")
+    .argument("--config")
+    .argument("sub/strew.toml")
+    .argument("--prune")
+    .absent("qux")
+    .expected_link("bar", "sub/foo")
+    .expected_link("quux", "baz")
+    .expected_stdout("[ROOT]/qux: removed\n")
+    .run()
+}
+
+#[test]
 fn shell() -> Result {
   Test::new()?
     .directory("sub")

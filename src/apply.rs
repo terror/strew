@@ -1,7 +1,12 @@
 use super::*;
 
-pub(crate) fn run(config: &Config, dry_run: bool, verbose: bool) -> Result {
-  let plan = Plan::new(config, true);
+pub(crate) fn run(
+  config: &Config,
+  dry_run: bool,
+  prune: bool,
+  verbose: bool,
+) -> Result {
+  let plan = Plan::new(config, prune, true);
 
   let total = plan.items.len();
 

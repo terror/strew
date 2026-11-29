@@ -1,7 +1,7 @@
 use super::*;
 
-pub(crate) fn run(config: &Config) -> Result {
-  let plan = Plan::new(config, false);
+pub(crate) fn run(config: &Config, prune: bool) -> Result {
+  let plan = Plan::new(config, prune, false);
 
   let mut failures = 0;
 

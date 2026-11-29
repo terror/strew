@@ -7,6 +7,8 @@ pub(crate) struct Arguments {
   config: Option<PathBuf>,
   #[arg(long)]
   dry_run: bool,
+  #[arg(long)]
+  prune: bool,
   #[arg(long, short)]
   verbose: bool,
   #[command(subcommand)]
@@ -26,8 +28,8 @@ impl Arguments {
     let config = Config::load(&path, &home)?;
 
     match self.subcommand {
-      Some(subcommand) => subcommand.run(&config),
-      None => apply::run(&config, self.dry_run, self.verbose),
+      Some(subcommand) => subcommand.run(&config, self.prune),
+      None => apply::run(&config, self.dry_run, self.prune, self.verbose),
     }
   }
 }

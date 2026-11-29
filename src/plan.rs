@@ -10,7 +10,8 @@ impl<'a> Plan<'a> {
   fn clean(
     &mut self,
     directory: &Path,
-    base: &Path,
+    config: &Config,
+    prune: bool,
   ) -> Result<Vec<Action<'a>>> {
     let context = || format!("failed to clean `{}`", directory.display());
 
@@ -32,14 +33,24 @@ impl<'a> Plan<'a> {
     let mut removals = Vec::new();
 
     for path in paths {
-      if !path.is_symlink() || path.try_exists().with_context(context)? {
+      if !path.is_symlink() {
+        continue;
+      }
+
+      let stale = if path.try_exists().with_context(context)? {
+        prune && !config.link.contains_key(&path)
+      } else {
+        true
+      };
+
+      if !stale {
         continue;
       }
 
       let destination =
         directory.join(fs::read_link(&path).with_context(context)?);
 
-      if destination.starts_with(base) {
+      if destination.starts_with(&config.base) {
         removals.push(path);
       }
     }
@@ -91,7 +102,7 @@ impl<'a> Plan<'a> {
     }
   }
 
-  pub(crate) fn new(config: &'a Config, shell: bool) -> Self {
+  pub(crate) fn new(config: &'a Config, prune: bool, shell: bool) -> Self {
     let mut plan = Self {
       directories: BTreeSet::new(),
       items: Vec::new(),
@@ -99,7 +110,7 @@ impl<'a> Plan<'a> {
     };
 
     for directory in &config.clean {
-      let item = plan.clean(directory, &config.base);
+      let item = plan.clean(directory, config, prune);
       plan.items.push(item);
     }
 

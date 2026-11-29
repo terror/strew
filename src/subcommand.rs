@@ -8,9 +8,9 @@ pub(crate) enum Subcommand {
 }
 
 impl Subcommand {
-  pub(crate) fn run(self, config: &Config) -> Result {
+  pub(crate) fn run(self, config: &Config, options: &Options) -> Result {
     match self {
-      Self::Check => check::run(config),
+      Self::Check => check::run(config, options),
     }
   }
 }

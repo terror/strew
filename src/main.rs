@@ -3,9 +3,10 @@ use {
   anstyle::{AnsiColor, Style},
   anyhow::{Context, bail},
   arguments::Arguments,
-  clap::Parser,
+  clap::{Args, Parser},
   config::{Config, Shell},
   link::Status,
+  options::Options,
   plan::Plan,
   serde::Deserialize,
   std::{
@@ -29,6 +30,7 @@ mod arguments;
 mod config;
 mod directory;
 mod link;
+mod options;
 mod plan;
 mod subcommand;
 

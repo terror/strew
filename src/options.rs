@@ -1,7 +1,9 @@
 use super::*;
 
-#[derive(Args, Clone, Copy)]
+#[derive(Args)]
 pub(crate) struct Options {
+  #[arg(long)]
+  pub(crate) config: Option<PathBuf>,
   #[arg(long)]
   pub(crate) dry_run: bool,
   #[arg(long)]

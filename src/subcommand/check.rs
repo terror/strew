@@ -1,6 +1,6 @@
 use super::*;
 
-pub(crate) fn run(config: &Config, options: Options) -> Result {
+pub(crate) fn run(config: &Config, options: &Options) -> Result {
   let plan = Plan::new(config, options, false);
 
   let mut failures = 0;

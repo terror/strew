@@ -1,6 +1,6 @@
 use super::*;
 
-pub(crate) fn run(config: &Config, options: Options) -> Result {
+pub(crate) fn run(config: &Config, options: &Options) -> Result {
   let plan = Plan::new(config, options, true);
 
   let total = plan.items.len();
@@ -26,7 +26,7 @@ pub(crate) fn run(config: &Config, options: Options) -> Result {
   Ok(())
 }
 
-fn perform(action: &Action, base: &Path, options: Options) -> Result {
+fn perform(action: &Action, base: &Path, options: &Options) -> Result {
   if !action.changes() {
     if options.verbose {
       action.print(options.dry_run);

@@ -3,8 +3,8 @@ use super::*;
 #[derive(Parser)]
 #[command(version)]
 pub(crate) struct Arguments {
-  #[arg(long, default_value = "strew.toml")]
-  config: PathBuf,
+  #[arg(long)]
+  config: Option<PathBuf>,
   #[arg(long)]
   dry_run: bool,
   #[arg(long, short)]
@@ -17,7 +17,13 @@ impl Arguments {
   pub(crate) fn run(self) -> Result {
     let home = env::home_dir().context("failed to determine home directory")?;
 
-    let config = Config::load(&self.config, &home)?;
+    let path = match self.config {
+      Some(path) => path,
+      None if Path::new("strew.toml").exists() => "strew.toml".into(),
+      None => home.join(".config/strew/config.toml"),
+    };
+
+    let config = Config::load(&path, &home)?;
 
     match self.subcommand {
       Some(subcommand) => subcommand.run(&config),

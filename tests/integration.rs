@@ -279,6 +279,26 @@ fn color() -> Result {
 }
 
 #[test]
+fn config_home() -> Result {
+  Test::new()?
+    .directory(".config")
+    .directory(".config/strew")
+    .directory("dotfiles")
+    .file(
+      "dotfiles/strew.toml",
+      indoc! {r#"
+      [link]
+      "~/bar" = "foo"
+    "#},
+    )
+    .file("dotfiles/foo", "")
+    .symlink(".config/strew/config.toml", "dotfiles/strew.toml")
+    .expected_link("bar", "dotfiles/foo")
+    .expected_stdout("[ROOT]/bar: created\n")
+    .run()
+}
+
+#[test]
 fn create() -> Result {
   Test::new()?
     .config(r#"create = ["~/foo", "~/bar/baz"]"#)

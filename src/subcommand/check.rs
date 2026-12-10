@@ -3,7 +3,7 @@ use super::*;
 pub(crate) fn run(config: &Config, options: &Options) -> Result {
   let plan = Plan::new(config, options, false);
 
-  let mut failures = 0;
+  let mut failures = 0usize;
 
   for item in &plan.items {
     match item {
@@ -23,9 +23,13 @@ pub(crate) fn run(config: &Config, options: &Options) -> Result {
     }
   }
 
-  if failures > 0 {
-    bail!("{failures} of {} items need attention", plan.items.len());
-  }
+  ensure!(
+    failures == 0,
+    error::Check {
+      failures,
+      total: plan.items.len(),
+    }
+  );
 
   Ok(())
 }

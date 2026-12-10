@@ -1,12 +1,11 @@
 use {
-  anyhow::Error,
   indoc::indoc,
   pretty_assertions::assert_eq,
-  std::{fs, os::unix::fs::symlink, process::Command, str},
+  std::{error::Error, fs, os::unix::fs::symlink, process::Command, str},
   tempfile::TempDir,
 };
 
-type Result<T = (), E = Error> = std::result::Result<T, E>;
+type Result<T = (), E = Box<dyn Error>> = std::result::Result<T, E>;
 
 struct Test<'a> {
   absent: Vec<&'a str>,

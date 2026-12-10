@@ -17,6 +17,7 @@ include = [
 ]
 
 [workspace]
+members = [".", "crates/*"]
 
 [workspace.lints.rust]
 unreachable_pub = "deny"

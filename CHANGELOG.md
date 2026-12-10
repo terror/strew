@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add `--prune` to remove links no longer in config ([#26](https://github.com/terror/strew/pull/26) by [terror](https://github.com/terror))
+- Look for config in `~/.config/strew/config.toml` ([#25](https://github.com/terror/strew/pull/25) by [terror](https://github.com/terror))
+- Color action statuses and error prefix in terminal output ([#24](https://github.com/terror/strew/pull/24) by [terror](https://github.com/terror))
+
+### Misc
+
+- Adopt just-lsp lint configuration ([#28](https://github.com/terror/strew/pull/28) by [terror](https://github.com/terror))
+- Use snafu for errors ([#27](https://github.com/terror/strew/pull/27) by [terror](https://github.com/terror))
+
 ## [0.1.1](https://github.com/terror/strew/releases/tag/0.1.1) - 2026-11-23
 
 ### Added
@@ -26,3 +39,7 @@
 - Create links and add `--dry-run` ([#13](https://github.com/terror/strew/pull/13) by [terror](https://github.com/terror))
 - Add `strew check` for link status ([#12](https://github.com/terror/strew/pull/12) by [terror](https://github.com/terror))
 - Load TOML configuration file ([#11](https://github.com/terror/strew/pull/11) by [terror](https://github.com/terror))
+
+### Misc
+
+- Add release workflow ([#19](https://github.com/terror/strew/pull/19) by [terror](https://github.com/terror))

@@ -1,14 +1,15 @@
 use {
   action::Action,
   anstyle::{AnsiColor, Style},
-  anyhow::{Context, bail},
   arguments::Arguments,
   clap::{Args, Parser},
   config::{Config, Shell},
+  error::Error,
   link::Status,
   options::Options,
   plan::Plan,
   serde::Deserialize,
+  snafu::{ErrorCompat, OptionExt, ResultExt, Snafu, ensure},
   std::{
     collections::{BTreeMap, BTreeSet},
     env,
@@ -16,7 +17,7 @@ use {
     fs, io,
     os::unix::fs::symlink,
     path::{Path, PathBuf},
-    process::{self, Command},
+    process::{self, Command, ExitStatus},
   },
   subcommand::Subcommand,
 };
@@ -29,16 +30,24 @@ mod apply;
 mod arguments;
 mod config;
 mod directory;
+mod error;
 mod link;
 mod options;
 mod plan;
 mod subcommand;
 
-type Result<T = (), E = anyhow::Error> = std::result::Result<T, E>;
+type Result<T = (), E = Error> = std::result::Result<T, E>;
 
-fn print_error(error: &anyhow::Error) {
+fn print_error(error: &Error) {
   let style = AnsiColor::Red.on_default().bold();
-  anstream::eprintln!("{style}error{style:#}: {error:#}");
+
+  let message = error
+    .iter_chain()
+    .map(ToString::to_string)
+    .collect::<Vec<String>>()
+    .join(": ");
+
+  anstream::eprintln!("{style}error{style:#}: {message}");
 }
 
 fn main() {

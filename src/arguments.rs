@@ -11,7 +11,7 @@ pub(crate) struct Arguments {
 
 impl Arguments {
   pub(crate) fn run(self) -> Result {
-    let home = env::home_dir().context("failed to determine home directory")?;
+    let home = env::home_dir().context(error::HomeDir)?;
 
     let path = match &self.options.config {
       Some(path) => path.clone(),

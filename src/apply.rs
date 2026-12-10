@@ -19,9 +19,7 @@ pub(crate) fn run(config: &Config, options: &Options) -> Result {
     .inspect(print_error)
     .count();
 
-  if failures > 0 {
-    bail!("{failures} of {total} items failed");
-  }
+  ensure!(failures == 0, error::Apply { failures, total });
 
   Ok(())
 }

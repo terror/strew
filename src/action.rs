@@ -18,28 +18,32 @@ impl Action<'_> {
   pub(crate) fn execute(&self, base: &Path) -> Result {
     match self {
       Self::CreateDirectory(path) => {
-        fs::create_dir_all(path).with_context(|| {
-          format!("failed to create directory `{}`", path.display())
-        })
+        fs::create_dir_all(path).context(error::CreateDirectory { path })
       }
-      Self::CreateLink { source, target } => link::create(target, source)
-        .with_context(|| format!("failed to link `{}`", target.display())),
+      Self::CreateLink { source, target } => {
+        link::create(target, source).context(error::Link { path: target })
+      }
       Self::Exists(_) | Self::Linked(_) => Ok(()),
-      Self::Remove(path) => fs::remove_file(path)
-        .with_context(|| format!("failed to remove `{}`", path.display())),
+      Self::Remove(path) => {
+        fs::remove_file(path).context(error::Remove { path })
+      }
       Self::Run(shell) => {
-        let context = || format!("failed to run `{}`", shell.command());
-
         let status = Command::new("sh")
           .arg("-c")
           .arg(shell.command())
           .current_dir(base)
           .status()
-          .with_context(context)?;
+          .context(error::Run {
+            command: shell.command(),
+          })?;
 
-        if !status.success() {
-          bail!("{}: {status}", context());
-        }
+        ensure!(
+          status.success(),
+          error::RunStatus {
+            command: shell.command(),
+            status,
+          }
+        );
 
         Ok(())
       }

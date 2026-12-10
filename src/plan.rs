@@ -13,20 +13,20 @@ impl<'a> Plan<'a> {
     config: &Config,
     options: &Options,
   ) -> Result<Vec<Action<'a>>> {
-    let context = || format!("failed to clean `{}`", directory.display());
-
     let entries = match fs::read_dir(directory) {
       Ok(entries) => entries,
       Err(error) if error.kind() == io::ErrorKind::NotFound => {
         return Ok(Vec::new());
       }
-      Err(error) => return Err(error).with_context(context),
+      Err(error) => {
+        return Err(error).context(error::Clean { path: directory });
+      }
     };
 
     let mut paths = entries
       .map(|entry| entry.map(|entry| entry.path()))
       .collect::<io::Result<Vec<PathBuf>>>()
-      .with_context(context)?;
+      .context(error::Clean { path: directory })?;
 
     paths.sort();
 
@@ -37,7 +37,10 @@ impl<'a> Plan<'a> {
         continue;
       }
 
-      let stale = if path.try_exists().with_context(context)? {
+      let stale = if path
+        .try_exists()
+        .context(error::Clean { path: directory })?
+      {
         options.prune && !config.link.contains_key(&path)
       } else {
         true
@@ -47,8 +50,8 @@ impl<'a> Plan<'a> {
         continue;
       }
 
-      let destination =
-        directory.join(fs::read_link(&path).with_context(context)?);
+      let destination = directory
+        .join(fs::read_link(&path).context(error::Clean { path: directory })?);
 
       if destination.starts_with(&config.base) {
         removals.push(path);
@@ -61,12 +64,10 @@ impl<'a> Plan<'a> {
   }
 
   fn create(&mut self, path: &'a Path) -> Result<Action<'a>> {
-    let context = || format!("failed to create directory `{}`", path.display());
-
     let status = if self.removed.contains(path) {
       directory::Status::Missing
     } else {
-      directory::status(path).with_context(context)?
+      directory::status(path).context(error::CreateDirectory { path })?
     };
 
     match status {
@@ -75,14 +76,14 @@ impl<'a> Plan<'a> {
         self.directories.insert(path);
         Ok(Action::CreateDirectory(path))
       }
-      status => bail!("{}: {status}", context()),
+      status => error::CreateDirectoryStatus { path, status }.fail(),
     }
   }
 
   fn link(&self, target: &'a Path, source: &'a Path) -> Result<Action<'a>> {
-    let context = || format!("failed to link `{}`", target.display());
-
-    let status = match link::status(target, source).with_context(context)? {
+    let status = match link::status(target, source)
+      .context(error::Link { path: target })?
+    {
       Status::Mismatch(_) if self.removed.contains(target) => Status::Missing,
       Status::Missing
         if self
@@ -98,7 +99,11 @@ impl<'a> Plan<'a> {
     match status {
       Status::Linked => Ok(Action::Linked(target)),
       Status::Missing => Ok(Action::CreateLink { source, target }),
-      status => bail!("{}: {status}", context()),
+      status => error::LinkStatus {
+        path: target,
+        status,
+      }
+      .fail(),
     }
   }
 

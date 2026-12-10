@@ -35,20 +35,23 @@ impl Shell {
 
 impl Config {
   pub(crate) fn load(path: &Path, home: &Path) -> Result<Self> {
-    let text = fs::read_to_string(path)
-      .with_context(|| format!("failed to read config `{}`", path.display()))?;
+    let text = fs::read_to_string(path).context(error::ConfigRead { path })?;
 
     let base = path
-      .canonicalize()?
+      .canonicalize()
+      .context(error::ConfigCanonicalize { path })?
       .parent()
       .map(Path::to_owned)
-      .context("config path has no parent")?;
+      .context(error::ConfigParent)?;
 
-    Self::parse(&text, base, home)
-      .with_context(|| format!("failed to parse config `{}`", path.display()))
+    Self::parse(&text, base, home).context(error::ConfigParse { path })
   }
 
-  fn parse(text: &str, base: PathBuf, home: &Path) -> Result<Self> {
+  fn parse(
+    text: &str,
+    base: PathBuf,
+    home: &Path,
+  ) -> Result<Self, toml::de::Error> {
     let config = toml::from_str::<Self>(text)?;
 
     let resolve = |path| Self::resolve(&base, home, path);
@@ -110,11 +113,10 @@ mod tests {
   #[test]
   fn load_missing() {
     assert_eq!(
-      format!(
-        "{:#}",
-        Config::load(Path::new("foo"), Path::new("/home")).unwrap_err()
-      ),
-      "failed to read config `foo`: No such file or directory (os error 2)",
+      Config::load(Path::new("foo"), Path::new("/home"))
+        .unwrap_err()
+        .to_string(),
+      "failed to read config `foo`",
     );
   }
 

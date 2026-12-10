@@ -16,6 +16,21 @@ include = [
   "/tests/",
 ]
 
+[workspace]
+
+[workspace.lints.rust]
+unreachable_pub = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+arbitrary_source_item_ordering = "deny"
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "allow"
+wildcard_imports = "allow"
+
+[lints]
+workspace = true
+
 [dependencies]
 anstream = "1.0.0"
 anstyle = "1.0.14"

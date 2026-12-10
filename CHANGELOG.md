@@ -10,6 +10,8 @@
 
 ### Misc
 
+- Add strew-changelog crate and backfill changelog ([#29](https://github.com/terror/strew/pull/29) by [terror](https://github.com/terror))
+- Add README badges ([#30](https://github.com/terror/strew/pull/30) by [terror](https://github.com/terror))
 - Adopt just-lsp lint configuration ([#28](https://github.com/terror/strew/pull/28) by [terror](https://github.com/terror))
 - Use snafu for errors ([#27](https://github.com/terror/strew/pull/27) by [terror](https://github.com/terror))
 

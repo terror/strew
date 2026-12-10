@@ -76,7 +76,11 @@ impl<'a> Plan<'a> {
         self.directories.insert(path);
         Ok(Action::CreateDirectory(path))
       }
-      status => error::CreateDirectoryStatus { path, status }.fail(),
+      directory::Status::Occupied => error::CreateDirectoryStatus {
+        path,
+        status: directory::Status::Occupied,
+      }
+      .fail(),
     }
   }
 

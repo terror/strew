@@ -64,15 +64,15 @@ mod tests {
   #[test]
   fn display() {
     #[track_caller]
-    fn case(status: Status, expected: &str) {
+    fn case(status: &Status, expected: &str) {
       assert_eq!(status.to_string(), expected);
     }
 
-    case(Status::Linked, "linked");
-    case(Status::Mismatch("foo".into()), "linked to `foo`");
-    case(Status::Missing, "missing");
-    case(Status::Occupied, "occupied");
-    case(Status::SourceMissing, "source missing");
+    case(&Status::Linked, "linked");
+    case(&Status::Mismatch("foo".into()), "linked to `foo`");
+    case(&Status::Missing, "missing");
+    case(&Status::Occupied, "occupied");
+    case(&Status::SourceMissing, "source missing");
   }
 
   #[test]
